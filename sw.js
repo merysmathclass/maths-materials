@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: site dosyalarını bilgisayarda saklar.
 // Yeni materyal eklendiğinde SURUM değerini bir artırın ve DOSYALAR listesine yeni dosyaları ekleyin.
-const SURUM = 'materyaller-v1';
+const SURUM = 'materyaller-v2';
 const DOSYALAR = [
   './',
   './index.html',
