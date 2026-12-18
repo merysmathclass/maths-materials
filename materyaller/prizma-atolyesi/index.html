@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prizma Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sınıf tahtası kadar net, oyuncak blok kadar sıcak; 7. sınıf öğrencisi kendi başına kullanır.
+   IDEA: kareli defter üstünde katlanan karton kutu ve birim küplerle dolan şeffaf kap.
+   PICTURE: döndürülebilir 3B prizma; açınım katlanır/açılır, birim küpler kat kat dolar.
+   COLOUR and TYPE: beyaz kareli zemin, mürekkep laciverti; yüz çiftleri mavi / sarı / kırmızı; Nunito.
+   LAYOUT: üstte sekmeler ve ayrıt kaydırıcıları, solda büyük 3B sahne, sağda hesap paneli; dar ekranda alt alta. */
+:root{--bg:#fbfcff;--ink:#141a2e;--mut:#59627a;--card:#fff;--line:#dde3f0;--grid:#e9eefa;--acc:#2f5ff0;--ok:#0f8a4f;--no:#d23a3f;--soft:#eef3ff}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#10121b);--ink:light-dark(#141a2e,#e8ecf8);--mut:light-dark(#59627a,#9aa3bb);--card:light-dark(#ffffff,#191d2a);--line:light-dark(#dde3f0,#2a3043);--grid:light-dark(#e9eefa,#171b27);--acc:light-dark(#2f5ff0,#7b9bff);--ok:light-dark(#0f8a4f,#43d08a);--no:light-dark(#d23a3f,#ff7a7e);--soft:light-dark(#eef3ff,#1e2436)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:24px 0 4px;display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;justify-content:space-between}
+h1{font-weight:900;font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0;font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tab{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{min-height:40px;border:0;background:transparent;border-radius:10px;padding:6px 14px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002;color:var(--acc)}
+#sl{display:flex;flex-wrap:wrap;gap:6px 22px}
+.sl{display:grid;grid-template-columns:auto minmax(100px,150px) 52px;align-items:center;gap:10px;font-weight:700}
+.sl i{font-style:italic;color:var(--acc);font-family:Georgia,serif;font-weight:700}
+.sl b{white-space:nowrap;text-align:right}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.stage{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin:14px 0 36px;align-items:start}
+.viewer{position:relative;height:clamp(360px,62vh,580px);border-radius:22px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,var(--card),var(--soft))}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;background:var(--card);border:2px solid var(--ink);border-radius:9px;padding:1px 8px;font-weight:800;font-size:14px;white-space:nowrap;line-height:1.4}
+.lb.f{border:0;background:#141a2ed9;color:#fff;font-size:13px;text-align:center;line-height:1.25;padding:3px 8px}
+.lb.n{border-radius:50%;width:26px;height:26px;padding:0;display:grid;place-items:center;font-size:13px;background:var(--ink);color:var(--bg);border:0}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);font-weight:700;background:var(--card);padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+.side{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h2{font-size:21px;line-height:1.2;margin:0 0 6px;font-weight:900}
+.card h3{font-size:16px;margin:0 0 6px;font-weight:900}
+.card p{margin:0 0 8px}
+.muted{color:var(--mut)}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.cnt button{border:2px solid var(--line);background:var(--soft);border-radius:14px;padding:8px 4px;min-height:64px;font-weight:800}
+.cnt button b{display:block;font-size:28px;line-height:1.1}
+.cnt button[aria-pressed=true]{border-color:var(--acc);background:var(--card);color:var(--acc)}
+.big{font-size:clamp(26px,3.4vw,36px);font-weight:900;line-height:1.1;margin:4px 0 8px}
+.f{font-family:Georgia,serif;font-style:italic}
+.rows{display:grid;gap:6px;margin:8px 0}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.row .ch{width:14px;height:14px;border-radius:4px}
+.row b{white-space:nowrap}
+.tot{border-top:2px solid var(--ink);padding-top:8px;margin-top:4px;display:flex;justify-content:space-between;font-weight:900;font-size:19px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.fold{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:800}
+.pill{background:var(--soft);color:var(--acc);font-weight:900;border-radius:999px;padding:3px 12px;font-size:14px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:10px}
+.picker button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px 6px;display:grid;justify-items:center;gap:4px;font-weight:800;font-size:13px;min-height:84px;align-content:space-between}
+.picker button svg{max-width:100%;height:auto}
+.picker button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--acc)}
+.nets4{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}.nets4 figure{margin:0;display:grid;justify-items:center;gap:4px;font-weight:900}
+.net svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
+.cmp{background:var(--soft);border-radius:14px;padding:10px 12px;font-weight:700}
+.cmp b{color:var(--acc)}
+.meter{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--acc);width:0}
+#quiz{margin:14px 0 40px}
+.qz{max-width:780px;margin:0 auto}
+.qz .card{padding:20px 22px}
+.qtop{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--mut);flex-wrap:wrap}
+.qtext{font-size:19px;font-weight:800;line-height:1.4;margin:10px 0}
+.qfig{display:flex;justify-content:center;margin:6px 0 10px}
+.qfig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{text-align:left;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:17px;display:flex;gap:10px;align-items:center}
+.opt span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:14px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card))}
+.exp{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);font-weight:700}
+.exp.ok b:first-child{color:var(--ok)}.exp.no b:first-child{color:var(--no)}
+.name{width:100%;font:inherit;font-size:17px;padding:10px 14px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:8px 0 12px}
+.score{font-size:clamp(40px,7vw,64px);font-weight:900;line-height:1}
+.rev{display:grid;gap:8px;margin-top:12px}
+.rev div{padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.viewer{height:clamp(320px,52vh,460px)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.sl{grid-template-columns:96px minmax(0,1fr) 48px;width:100%}#sl{width:100%}.tab{padding:8px 13px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <a href="../../index.html" style="color:var(--acc);font-weight:800;text-decoration:none">← Tüm materyaller</a>
+    <h1>Prizma Atölyesi</h1>
+    <p class="sub">7. sınıf • Dikdörtgenler prizması, kare prizma ve küp: açınım, yüzey alanı ve hacim</p>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="kesfet" aria-selected="true">Prizmayı keşfet</button>
+  <button class="tab" role="tab" data-t="acinim" aria-selected="false">Açınım ve yüzey alanı</button>
+  <button class="tab" role="tab" data-t="hacim" aria-selected="false">Hacim ve birim küpler</button>
+  <button class="tab" role="tab" data-t="soru" aria-selected="false">Soru çöz</button>
+</nav>
+<div class="bar" id="bar">
+  <div class="seg" id="seg">
+    <button data-s="dp" aria-pressed="true">Dikdörtgenler prizması</button>
+    <button data-s="kp" aria-pressed="false">Kare prizma</button>
+    <button data-s="kup" aria-pressed="false">Küp</button>
+  </div>
+  <div id="sl"></div>
+</div>
+<div class="stage" id="stage">
+  <div class="viewer" id="viewer">
+    <canvas id="cv"></canvas>
+    <div id="labels"></div>
+    <div class="hint">Sürükle: döndür • Tekerlek: yakınlaştır</div>
+  </div>
+  <div class="side">
+    <section id="p-kesfet"></section>
+    <section id="p-acinim" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Açınım seç</h2><span class="pill">11 farklı açınım</span></div>
+        <div class="picker" id="picker"></div>
+        <p class="muted" style="margin:8px 0 0">Bir küpün birbirinden farklı tam 11 açınımı vardır. Aynı şekiller dikdörtgenler prizması ve kare prizma için de kullanılır; yalnızca yüzlerin boyutları değişir.</p>
+      </div>
+      <div class="card">
+        <h2>Aç ve katla</h2>
+        <div class="fold"><span>Açık</span><input type="range" id="fold" min="0" max="100" value="100" aria-label="Katlama"><span>Kapalı</span></div>
+        <div class="btns"><button class="btn p" id="foldBtn">Açınımı aç</button></div>
+        <div class="net" id="net"></div>
+      </div>
+      <div class="card" id="areaCard"></div>
+    </section>
+    <section id="p-hacim" hidden></section>
+  </div>
+</div>
+<section id="quiz" hidden></section>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const C={ab:'#3b6cf6',ac:'#f5a524',bc:'#e5484d',mono:'#cdd8f4'};
+const NAMES={dp:'Dikdörtgenler prizması',kp:'Kare prizma',kup:'Küp'};
+const S={net:4,shape:'dp',a:5,b:3,c:4,tab:'kesfet',fold:1,ft:1,hl:'',n:0,nt:0,prev:null};
+const fmt=n=>n.toLocaleString('tr-TR');
+const D=()=>S.shape=='kup'?[S.a,S.a,S.a]:S.shape=='kp'?[S.a,S.a,S.c]:[S.a,S.b,S.c];
+const area=([a,b,c])=>2*(a*b+a*c+b*c), vol=([a,b,c])=>a*b*c;
+const L=()=>S.shape=='dp'?['a','b','c']:S.shape=='kp'?['a','a','h']:['a','a','a'];
+function pc(p,shape=S.shape){if(shape=='kup')return C.ab;if(shape=='kp'&&p!='ab')return C.ac;return C[p]}
+const gcd=(x,y)=>y?gcd(y,x%y):x;
+
+const NETS=[
+ [[0,1],[1,1],[2,1],[3,1],[0,0],[0,2]],[[0,1],[1,1],[2,1],[3,1],[0,0],[1,2]],[[0,1],[1,1],[2,1],[3,1],[0,0],[2,2]],
+ [[0,1],[1,1],[2,1],[3,1],[0,0],[3,2]],[[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]],[[0,1],[1,1],[2,1],[3,1],[1,0],[2,2]],
+ [[0,0],[1,0],[1,1],[2,1],[3,1],[1,2]],[[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]],[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],
+ [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]]];
+const BAD=[[[0,1],[1,1],[2,1],[3,1],[0,0],[1,0]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,1],[1,1],[2,1],[3,1],[4,1],[1,0]],[[0,0],[1,0],[2,0],[1,1],[2,1],[3,1]],[[0,1],[1,1],[2,1],[3,1],[1,0],[3,0]]];
+const FN={2:'Alt','-2':'Üst','-3':'Ön',3:'Arka','-1':'Sağ',1:'Sol'};
+function netTree(cells,[a,b,c]){
+  const key=(x,y)=>x+','+y,idx={};cells.forEach(([x,y],i)=>idx[key(x,y)]=i);
+  const dirs=[[1,0,'+x'],[-1,0,'-x'],[0,1,'+z'],[0,-1,'-z']];
+  const deg=cells.map(([x,y])=>dirs.filter(([dx,dy])=>key(x+dx,y+dy) in idx).length),r=deg.indexOf(Math.max(...deg));
+  const len=v=>[0,a,c,b][Math.abs(v)],N=[],order=[];
+  N[r]={i:r,parent:null,ax:[1,2,3],x0:-a/2,x1:a/2,z0:-b/2,z1:b/2,ox:0,oz:0,depth:0};
+  const q=[r];
+  while(q.length){const p=N[q.shift()];order.push(p);const[px,py]=cells[p.i],[X,Y,Z]=p.ax,L=len(Y);
+    for(const[dx,dy,side]of dirs){const j=idx[key(px+dx,py+dy)];if(j===undefined||N[j])continue;
+      let n={i:j,parent:p.i,side,depth:p.depth+1};
+      if(side=='+x')Object.assign(n,{ax:[Y,-X,Z],pv:[p.x1,0],x0:0,x1:L,z0:p.z0,z1:p.z1});
+      if(side=='-x')Object.assign(n,{ax:[-Y,X,Z],pv:[p.x0,0],x0:-L,x1:0,z0:p.z0,z1:p.z1});
+      if(side=='+z')Object.assign(n,{ax:[X,-Z,Y],pv:[0,p.z1],x0:p.x0,x1:p.x1,z0:0,z1:L});
+      if(side=='-z')Object.assign(n,{ax:[X,Z,-Y],pv:[0,p.z0],x0:p.x0,x1:p.x1,z0:-L,z1:0});
+      n.ox=p.ox+n.pv[0];n.oz=p.oz+n.pv[1];N[j]=n;q.push(j)}}
+  let mx=1e9,Mx=-1e9,mz=1e9,Mz=-1e9;
+  for(const n of order){n.name=FN[n.ax[1]];n.pair=['','bc','ab','ac'][Math.abs(n.ax[1])];n.area=(n.x1-n.x0)*(n.z1-n.z0);
+    n.X0=n.ox+n.x0;n.X1=n.ox+n.x1;n.Z0=n.oz+n.z0;n.Z1=n.oz+n.z1;mx=Math.min(mx,n.X0);Mx=Math.max(Mx,n.X1);mz=Math.min(mz,n.Z0);Mz=Math.max(Mz,n.Z1)}
+  return{order,mx,mz,W:Mx-mx,H:Mz-mz,cx:(mx+Mx)/2,cz:(mz+Mz)/2,maxD:Math.max(...order.map(n=>n.depth)),valid:new Set(order.map(n=>n.ax[1])).size==6};
+}
+
+/* ---------- 2B açınım çizimi ---------- */
+function netSVG(a,b,c,o={}){
+  const shape=o.shape||S.shape,T=netTree(NETS[o.net??S.net],[a,b,c]),s=Math.min((o.w||360)/T.W,(o.h||380)/T.H),P=4;
+  let g='';
+  for(const n of T.order){
+    const X=P+(n.X0-T.mx)*s,Y=P+(n.Z0-T.mz)*s,w=n.X1-n.X0,h=n.Z1-n.Z0,col=pc(n.pair,shape);
+    g+=`<rect x="${X}" y="${Y}" width="${w*s}" height="${h*s}" fill="${col}" stroke="#141a2e" stroke-width="2"/>`;
+    for(let i=1;i<w;i++)g+=`<line x1="${X+i*s}" y1="${Y}" x2="${X+i*s}" y2="${Y+h*s}" stroke="#141a2e" stroke-opacity=".3"/>`;
+    for(let j=1;j<h;j++)g+=`<line x1="${X}" y1="${Y+j*s}" x2="${X+w*s}" y2="${Y+j*s}" stroke="#141a2e" stroke-opacity=".3"/>`;
+    if(o.txt&&w*s>=44&&h*s>=34){const tc=col==C.ac?'#2a1a00':'#fff',fs=Math.max(11,Math.min(15,w*s/6));
+      g+=`<text x="${X+w*s/2}" y="${Y+h*s/2-2}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${tc}">${n.name}</text><text x="${X+w*s/2}" y="${Y+h*s/2+fs}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tc}">${w*h} cm²</text>`}
+  }
+  return `<svg viewBox="0 0 ${T.W*s+2*P} ${T.H*s+2*P}" width="${T.W*s+2*P}" role="img" aria-label="Prizmanın açınımı" font-family="Nunito,sans-serif">${g}</svg>`;
+}
+function miniNet(cells,u=11,color=true){
+  const T=netTree(cells,[1,1,1]),xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]),mx=Math.min(...xs),my=Math.min(...ys),W=(Math.max(...xs)-mx+1)*u,H=(Math.max(...ys)-my+1)*u;
+  const pair={};if(T.valid)T.order.forEach(n=>pair[n.i]=n.pair);
+  return `<svg viewBox="-1 -1 ${W+2} ${H+2}" width="${W+2}" height="${H+2}">${cells.map(([x,y],i)=>`<rect x="${(x-mx)*u}" y="${(y-my)*u}" width="${u}" height="${u}" fill="${color&&pair[i]?pc(pair[i]):'#f6c48a'}" stroke="#141a2e" stroke-width="1.2"/>`).join('')}</svg>`;
+}
+/* ---------- 2B eğik prizma çizimi (sorular için) ---------- */
+function boxSVG(a,b,c,lab,grid){
+  const k=Math.min(170/(a+.5*b),120/(c+.35*b)),dx=.5*k,dy=-.35*k,ox=44,oy=16+b*.35*k,w=a*k,h=c*k;
+  const pt=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;
+  const top=[pt(ox,oy),pt(ox+w,oy),pt(ox+w+b*dx,oy+b*dy),pt(ox+b*dx,oy+b*dy)],side=[pt(ox+w,oy),pt(ox+w,oy+h),pt(ox+w+b*dx,oy+h+b*dy),pt(ox+w+b*dx,oy+b*dy)];
+  let g=`<polygon points="${top}" fill="${C.ab}" fill-opacity=".35" stroke="#141a2e" stroke-width="2"/><polygon points="${side}" fill="${C.bc}" fill-opacity=".3" stroke="#141a2e" stroke-width="2"/><rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="${C.ac}" fill-opacity=".35" stroke="#141a2e" stroke-width="2"/>`;
+  if(grid){const ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#141a2e" stroke-opacity=".45"/>`;
+    for(let i=1;i<a;i++){g+=ln(ox+i*k,oy,ox+i*k,oy+h)+ln(ox+i*k,oy,ox+i*k+b*dx,oy+b*dy)}
+    for(let j=1;j<c;j++){g+=ln(ox,oy+j*k,ox+w,oy+j*k)+ln(ox+w,oy+j*k,ox+w+b*dx,oy+j*k+b*dy)}
+    for(let d=1;d<b;d++){g+=ln(ox+d*dx,oy+d*dy,ox+w+d*dx,oy+d*dy)+ln(ox+w+d*dx,oy+d*dy,ox+w+d*dx,oy+h+d*dy)}}
+  const W=ox+w+b*dx+70,H=oy+h+30;
+  if(lab)g+=`<text x="${ox+w/2}" y="${oy+h+22}" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">${lab[0]}</text><text x="${ox-8}" y="${oy+h/2+5}" text-anchor="end" font-weight="800" font-size="15" fill="currentColor">${lab[2]}</text><text x="${ox+w+b*dx/2+8}" y="${oy+h+b*dy/2+16}" font-weight="800" font-size="15" fill="currentColor">${lab[1]}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" font-family="Nunito,sans-serif" role="img" aria-label="Prizma çizimi">${g}</svg>`;
+}
+
+/* ---------- 3B sahne ---------- */
+let R=null,scene,cam,root,body=null,inst=null,labels=[];
+const cv=$('#cv'),viewer=$('#viewer'),lbBox=$('#labels');
+const V3=()=>new THREE.Vector3();
+const O={th:.65,ph:1.1,tth:.65,tph:1.1,dist:20,zoom:1};
+function init3d(){
+  try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){viewer.insertAdjacentHTML('beforeend','<p class="card" style="position:absolute;inset:auto 12px 12px">Bu cihaz 3B çizimi desteklemiyor. Paneldeki hesaplar ve sorular yine çalışır.</p>');return}
+  R.setPixelRatio(Math.min(devicePixelRatio,2));
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,.1,500);
+  scene.add(new THREE.AmbientLight(0xffffff,.72));
+  const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(6,12,9);scene.add(dl);
+  const d2=new THREE.DirectionalLight(0xffffff,.18);d2.position.set(-8,4,-6);scene.add(d2);
+  root=new THREE.Group();scene.add(root);
+  const ro=new ResizeObserver(()=>{const w=viewer.clientWidth,h=viewer.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(viewer);
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;O.tth-=(e.clientX-drag[0])*.008;O.tph=Math.max(.12,Math.min(1.5,O.tph-(e.clientY-drag[1])*.008));O.th=O.tth;O.ph=O.tph;drag=[e.clientX,e.clientY]});
+  cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+  cv.addEventListener('wheel',e=>{e.preventDefault();O.zoom=Math.max(.55,Math.min(1.9,O.zoom*(e.deltaY>0?1.08:.93)))},{passive:false});
+}
+const lineDark=()=>new THREE.LineBasicMaterial({color:0x141a2e});
+const lineGrid=()=>new THREE.LineBasicMaterial({color:0x141a2e,transparent:true,opacity:.28});
+function rect(x0,z0,x1,z1,color){
+  const g=new THREE.Group(),w=x1-x0,d=z1-z0;
+  const geo=new THREE.PlaneGeometry(w,d);geo.rotateX(-Math.PI/2);geo.translate((x0+x1)/2,0,(z0+z1)/2);
+  g.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+  const p=[];for(let i=1;i<w;i++)p.push(x0+i,0,z0,x0+i,0,z1);for(let j=1;j<d;j++)p.push(x0,0,z0+j,x1,0,z0+j);
+  if(p.length){const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.add(new THREE.LineSegments(lg,lineGrid()))}
+  const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.Float32BufferAttribute([x0,0,z0,x1,0,z0,x1,0,z1,x0,0,z1],3));g.add(new THREE.LineLoop(og,lineDark()));
+  const an=new THREE.Object3D();an.position.set((x0+x1)/2,0,(z0+z1)/2);g.add(an);g.userData.an=an;g.userData.area=w*d;
+  return g;
+}
+function buildFold(mono){
+  const T=netTree(NETS[S.net],D()),bd=new THREE.Group(),F={},piv=[],grp=[];
+  for(const n of T.order){
+    const r=rect(n.x0,n.z0,n.x1,n.z1,mono?C.mono:pc(n.pair));let h;
+    if(n.parent==null){h=new THREE.Group();bd.add(h)}else{h=new THREE.Group();h.position.set(n.pv[0],0,n.pv[1]);grp[n.parent].add(h);piv.push({g:h,side:n.side,depth:n.depth})}
+    h.add(r);grp[n.i]=h;F[n.name]=r;
+  }
+  bd.userData={piv,T,F};return bd;
+}
+function applyFold(bd,t){
+  const c=D()[2],{piv,T}=bd.userData,M=T.maxD;
+  for(const p of piv){const st=M>1?(p.depth-1)/(M-1)*.4:0,k=Math.max(0,Math.min(1,(t-st)/.6)),th=Math.PI/2*k;
+    if(p.side=='+x')p.g.rotation.z=th;if(p.side=='-x')p.g.rotation.z=-th;if(p.side=='+z')p.g.rotation.x=-th;if(p.side=='-z')p.g.rotation.x=th}
+  bd.position.set(-T.cx*(1-t),-c/2*t,-T.cz*(1-t));
+}
+function addLabel(obj,html,cls='',kind=''){const el=document.createElement('div');el.className='lb '+cls;el.innerHTML=html;lbBox.appendChild(el);labels.push({obj,el,kind})}
+function anchor(parent,x,y,z){const o=new THREE.Object3D();o.position.set(x,y,z);parent.add(o);return o}
+function edgeLabels(grp){
+  const [a,b,c]=D(),l=L(),u=' cm';
+  addLabel(anchor(grp,0,0,b/2+.55),`<span class="f">${l[0]}</span> = ${a}${u}`);
+  addLabel(anchor(grp,a/2+.6,0,0),`<span class="f">${l[1]}</span> = ${b}${u}`);
+  addLabel(anchor(grp,a/2+.45,c/2,b/2+.45),`<span class="f">${l[2]}</span> = ${c}${u}`);
+}
+function cyl(grp,p,q,r,color){
+  const A=new THREE.Vector3(...p),B=new THREE.Vector3(...q),dir=B.clone().sub(A),len=dir.length();
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),new THREE.MeshLambertMaterial({color}));
+  m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());grp.add(m);
+}
+function clear3d(){
+  root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+  while(root.children.length)root.remove(root.children[0]);
+  lbBox.innerHTML='';labels=[];body=null;inst=null;
+}
+function rebuild(){
+  if(!R||S.tab=='soru')return;clear3d();
+  const [a,b,c]=D();
+  if(S.tab=='kesfet'){
+    body=buildFold(S.hl!='yuz');applyFold(body,1);root.add(body);
+    const g=new THREE.Group();g.position.set(0,-c/2,0);root.add(g);
+    const xs=[-a/2,a/2],ys=[0,c],zs=[-b/2,b/2];
+    if(S.hl=='ayrit'){
+      const cx=S.shape=='kup'?C.ab:C.ab,cz=S.shape=='dp'?C.ac:C.ab,cy=S.shape=='kup'?C.ab:C.bc,r=.07;
+      for(const y of ys)for(const z of zs)cyl(g,[-a/2,y,z],[a/2,y,z],r,cx);
+      for(const y of ys)for(const x of xs)cyl(g,[x,y,-b/2],[x,y,b/2],r,cz);
+      for(const x of xs)for(const z of zs)cyl(g,[x,0,z],[x,c,z],r,cy);
+    }
+    if(S.hl=='kose'){let i=0;for(const y of ys)for(const z of zs)for(const x of xs){const m=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshLambertMaterial({color:0x141a2e}));m.position.set(x,y,z);g.add(m);addLabel(anchor(g,x*1.0+(x>0?.38:-.38),y+(y>0?.38:-.38),z),++i,'n')}}
+    if(S.hl=='yuz'){let i=0;for(const k in body.userData.F)addLabel(body.userData.F[k].userData.an,`${++i}. ${k}`,'f')}
+    else edgeLabels(g);
+  }else if(S.tab=='acinim'){
+    body=buildFold(false);applyFold(body,S.fold);root.add(body);
+    for(const k in body.userData.F){const f=body.userData.F[k];addLabel(f.userData.an,`${k}<br>${f.userData.area} cm²`,'f','net')}
+  }else{
+    const g=new THREE.Group();g.position.set(0,-c/2,0);root.add(g);
+    const bx=new THREE.BoxGeometry(a,c,b);bx.translate(0,c/2,0);
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(bx),lineDark()));
+    g.add(new THREE.Mesh(bx,new THREE.MeshBasicMaterial({color:C.ab,transparent:true,opacity:.07,depthWrite:false})));
+    const fl=rect(-a/2,-b/2,a/2,b/2,'#dfe7ff');g.add(fl);
+    const V=a*b*c,geo=new THREE.BoxGeometry(.9,.9,.9);
+    inst=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),V);
+    const m=new THREE.Matrix4(),ca=new THREE.Color(C.ab),cb=new THREE.Color('#8fb0ff');
+    for(let i=0;i<V;i++){const y=Math.floor(i/(a*b)),r=i%(a*b),z=Math.floor(r/a),x=r%a;
+      m.makeTranslation(-a/2+.5+x,.5+y,-b/2+.5+z);inst.setMatrixAt(i,m);inst.setColorAt(i,y%2?cb:ca)}
+    inst.count=Math.floor(S.n);g.add(inst);edgeLabels(g);
+  }
+}
+function camTarget(){
+  const [a,b,c]=D(),rb=Math.hypot(a,b,c)/2+.6,T=S.tab=='acinim'&&body?body.userData.T:null,rn=T?Math.hypot(T.W,T.H)/2+.4:rb;
+  const r=S.tab=='acinim'?rb+(rn-rb)*(1-S.fold):rb;
+  return r/Math.sin(18*Math.PI/180)*Math.max(1,.9/cam.aspect)*O.zoom;
+}
+let last=performance.now(),lastN=-1;
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(R&&S.tab!='soru'){
+    if(S.tab=='acinim'&&S.fold!=S.ft){const d=S.ft-S.fold,st=dt*.55;S.fold=Math.abs(d)<st?S.ft:S.fold+Math.sign(d)*st;$('#fold').value=Math.round(S.fold*100);if(body)applyFold(body,S.fold);if(S.fold==S.ft)foldBtnTxt()}
+    if(S.tab=='hacim'&&inst){const V=vol(D());if(S.n<S.nt){S.n=Math.min(S.nt,S.n+dt*Math.max(5,V/4))}inst.count=Math.floor(S.n);if(Math.floor(S.n)!=lastN){lastN=Math.floor(S.n);volCounter()}}
+    O.th+=(O.tth-O.th)*.12;O.ph+=(O.tph-O.ph)*.12;
+    const td=camTarget();O.dist=isFinite(O.dist)?O.dist+(td-O.dist)*.12:td;
+    cam.position.set(O.dist*Math.sin(O.ph)*Math.sin(O.th),O.dist*Math.cos(O.ph),O.dist*Math.sin(O.ph)*Math.cos(O.th));cam.lookAt(0,0,0);
+    R.render(scene,cam);
+    const w=viewer.clientWidth,h=viewer.clientHeight,v=V3();
+    for(const l of labels){l.obj.getWorldPosition(v);v.project(cam);
+      const hide=v.z>1||(l.kind=='net'&&S.fold>.55);l.el.style.opacity=hide?0:1;
+      l.el.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`}
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- kontroller ---------- */
+function renderCtrl(){
+  const rows=S.shape=='dp'?[['a','En','a'],['b','Boy','b'],['c','Yükseklik','c']]:S.shape=='kp'?[['a','Taban ayrıtı','a'],['c','Yükseklik','h']]:[['a','Ayrıt','a']];
+  $('#sl').innerHTML=rows.map(([k,t,l])=>`<label class="sl"><span>${t} <i>${l}</i></span><input type="range" min="1" max="10" step="1" value="${S[k]}" data-k="${k}" aria-label="${t}"><b id="v-${k}">${S[k]} cm</b></label>`).join('');
+  $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==S.shape));
+}
+function snap(){const d=D();S.prev={d,V:vol(d),A:area(d),shape:S.shape}}
+let sliding=false;
+$('#sl').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(!sliding){snap();sliding=true}S[k]=+e.target.value;$('#v-'+k).textContent=S[k]+' cm';changed()});
+$('#sl').addEventListener('change',()=>sliding=false);
+$('#seg').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(!s||s==S.shape)return;snap();S.shape=s;renderCtrl();changed()});
+function changed(){const V=vol(D());if(S.tab=='hacim'){S.n=S.nt=(S.nt>0?V:0)}rebuild();panels()}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.t)));
+function setTab(t){
+  S.tab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));
+  const q=t=='soru';$('#stage').hidden=q;$('#bar').hidden=q;$('#quiz').hidden=!q;
+  for(const p of ['kesfet','acinim','hacim'])$('#p-'+p).hidden=p!=t;
+  const pos={kesfet:[.65,1.1],acinim:[.3,.72],hacim:[.6,1.05]}[t];if(pos){O.tth=pos[0];O.tph=pos[1]}
+  if(t=='hacim'){S.n=0;S.nt=vol(D())}
+  if(t=='soru'&&!Q.list.length)quizStart();
+  rebuild();panels();
+}
+
+/* ---------- paneller ---------- */
+const INFO={
+  dp:['6 yüzünün hepsi dikdörtgendir. Karşılıklı yüzleri eştir.','Aynı yöndeki 4\'er ayrıt eştir: 4 ayrıt <span class="f">a</span>, 4 ayrıt <span class="f">b</span>, 4 ayrıt <span class="f">c</span> uzunluğundadır.'],
+  kp:['Alt ve üst tabanları karedir, 4 yan yüzü eş dikdörtgendir.','8 taban ayrıtı birbirine eştir (<span class="f">a</span>); 4 yanal ayrıt yüksekliktir (<span class="f">h</span>).'],
+  kup:['6 yüzünün hepsi eş karedir.','12 ayrıtının hepsi birbirine eştir (<span class="f">a</span>).']
+};
+function panels(){
+  const d=D(),[a,b,c]=d,l=L(),A=area(d),V=vol(d);
+  if(S.tab=='kesfet'){
+    const tl=S.shape=='dp'?`4 · (${a} + ${b} + ${c}) = ${4*(a+b+c)} cm`:S.shape=='kp'?`8 · ${a} + 4 · ${c} = ${8*a+4*c} cm`:`12 · ${a} = ${12*a} cm`;
+    $('#p-kesfet').innerHTML=`<div class="card"><h2>${NAMES[S.shape]}</h2><p>${INFO[S.shape][0]}</p>
+      <div class="cnt">${[['yuz',6,'yüz'],['ayrit',12,'ayrıt'],['kose',8,'köşe']].map(([k,n,t])=>`<button data-h="${k}" aria-pressed="${S.hl==k}"><b>${n}</b>${t}</button>`).join('')}</div>
+      <p class="muted">Bir kutucuğa dokun: prizmada yüzler, ayrıtlar ya da köşeler işaretlensin.</p></div>
+      <div class="card"><h3>Eş ayrıtlar</h3><p>${INFO[S.shape][1]}</p><p class="muted">Ayrıtların toplam uzunluğu: ${tl}</p></div>
+      <div class="card"><h3>Aile bağı</h3><p>Küp, bütün ayrıtları eş olan bir kare prizmadır. Kare prizma da tabanı kare olan bir dikdörtgenler prizmasıdır.</p></div>`;
+    $$('#p-kesfet [data-h]').forEach(x=>x.onclick=()=>{S.hl=S.hl==x.dataset.h?'':x.dataset.h;rebuild();panels()});
+  }
+  if(S.tab=='acinim'){
+    $('#net').innerHTML=netSVG(a,b,c,{txt:1,w:340,h:340});
+    $('#picker').innerHTML=NETS.map((n,i)=>`<button data-n="${i}" aria-pressed="${S.net==i}">${miniNet(n,10)}<span>Açınım ${i+1}</span></button>`).join('');
+    $$('#picker button').forEach(x=>x.onclick=()=>{S.net=+x.dataset.n;S.fold=S.ft=0;$('#fold').value=0;foldBtnTxt();rebuild();panels()});
+    let rows,f;
+    if(S.shape=='dp'){f=`A = 2 · (a·b + a·c + b·c)`;rows=[['ab','Alt ve üst',`2 · (${a}·${b})`,2*a*b],['ac','Ön ve arka',`2 · (${a}·${c})`,2*a*c],['bc','Sağ ve sol',`2 · (${b}·${c})`,2*b*c]]}
+    else if(S.shape=='kp'){f=`A = 2 · a² + 4 · a·h`;rows=[['ab','Alt ve üst taban (kare)',`2 · ${a}²`,2*a*a],['ac','4 eş yan yüz',`4 · (${a}·${c})`,4*a*c]]}
+    else{f=`A = 6 · a²`;rows=[['ab','6 eş kare yüz',`6 · ${a}²`,6*a*a]]}
+    $('#areaCard').innerHTML=`<h2>Yüzey alanı</h2><p class="muted">Açınım ${S.net+1} için. Hangi açınımı seçersen seç toplam aynıdır, çünkü aynı 6 yüz farklı biçimde dizilir. Her küçük kare 1 cm².</p><p class="f" style="font-size:18px">${f}</p>
+      <div class="rows">${rows.map(([p,n,e,v])=>`<div class="row"><i class="ch" style="background:${pc(p)}"></i><span>${n}: ${e}</span><b>${fmt(v)} cm²</b></div>`).join('')}</div>
+      <div class="tot"><span>Toplam</span><span>${fmt(A)} cm²</span></div>`;
+  }
+  if(S.tab=='hacim'){
+    const f=S.shape=='dp'?`V = a · b · c = ${a} · ${b} · ${c}`:S.shape=='kp'?`V = a² · h = ${a}² · ${c}`:`V = a³ = ${a}³`;
+    const keys=S.shape=='dp'?[['a','Eni'],['b','Boyu'],['c','Yüksekliği']]:S.shape=='kp'?[['a','Taban ayrıtını'],['c','Yüksekliği']]:[['a','Ayrıtı']];
+    let cmp='<p class="muted" style="margin:0">Bir ayrıtı değiştir ya da aşağıdaki düğmelerden birine dokun; hacmin nasıl değiştiğini burada gör.</p>';
+    if(S.prev&&S.prev.V!=V||S.prev&&S.prev.shape!=S.shape){const p=S.prev;cmp=`<div>Önce: ${p.d.join(' × ')} → <b>${fmt(p.V)} cm³</b></div><div>Şimdi: ${d.join(' × ')} → <b>${fmt(V)} cm³</b></div><div style="margin-top:4px">Hacim ${ratio(V,p.V)}. Yüzey alanı ${fmt(p.A)} → ${fmt(A)} cm² (${ratio(A,p.A)}).</div>`}
+    $('#p-hacim').innerHTML=`<div class="card"><h2>Hacim</h2><p class="muted">Hacim, prizmanın içine kaç tane 1 cm³'lük birim küp sığdığını söyler.</p>
+      <div class="big">${fmt(V)} cm³</div><p class="f" style="font-size:18px;margin:0">${f}</p>
+      <p style="margin-top:8px">Taban alanı ${a} · ${b} = <b>${a*b}</b> birim küp (1 kat). Yükseklik ${c} → ${c} kat. ${a*b} · ${c} = <b>${fmt(V)}</b> birim küp.</p>
+      <div class="btns"><button class="btn p" data-v="fill">Birim küplerle doldur</button><button class="btn" data-v="kat">1 kat ekle</button><button class="btn" data-v="all">Hepsini göster</button><button class="btn" data-v="empty">Boşalt</button></div>
+      <div id="vc" style="font-weight:800"></div><div class="meter"><i id="vm"></i></div></div>
+      <div class="card"><h3>Ayrıtlar değişince hacim ne olur?</h3>
+      <div class="btns">${keys.map(([k,t])=>`<button class="btn" data-x="${k}" ${S[k]*2>10?'disabled':''}>${t} 2 katına çıkar</button>`).join('')}${keys.length>1?`<button class="btn" data-x="all" ${keys.some(([k])=>S[k]*2>10)?'disabled':''}>Hepsini 2 katına çıkar</button>`:''}${S.prev?'<button class="btn" data-x="undo">Geri al</button>':''}</div>
+      <div class="cmp">${cmp}</div></div>`;
+    $$('#p-hacim [data-v]').forEach(x=>x.onclick=()=>{const V=vol(D()),ab=a*b,v=x.dataset.v;
+      if(v=='fill'){S.n=0;S.nt=V}if(v=='all'){S.n=S.nt=V}if(v=='empty'){S.n=S.nt=0}
+      if(v=='kat'){const k=Math.min(c,Math.floor(Math.max(S.n,S.nt)/ab+1e-9)+1);S.n=Math.max(S.n,(k-1)*ab);S.nt=k*ab}volCounter()});
+    $$('#p-hacim [data-x]').forEach(x=>x.onclick=()=>{const k=x.dataset.x;
+      if(k=='undo'){const p=S.prev;snap();S.shape=p.shape;S.a=p.d[0];if(p.shape=='dp')S.b=p.d[1];if(p.shape!='kup')S.c=p.d[2];renderCtrl()}
+      else{snap();(k=='all'?keys.map(q=>q[0]):[k]).forEach(q=>S[q]*=2);renderCtrl()}
+      S.n=S.nt=vol(D());rebuild();panels()});
+    volCounter();
+  }
+}
+function ratio(n,o){if(n==o)return'değişmedi';const g=gcd(n,o),p=n/g,q=o/g,suf={2:'de',3:'te',4:'te',5:'te',6:'da',7:'de',8:'de',9:'da'};
+  if(q==1)return`${p} katına çıktı`;if(p==1&&suf[q])return`${q}'${suf[q]} 1'ine indi`;return n>o?`${fmt(+(n/o).toFixed(2))} katına çıktı`:`azaldı (${p}/${q} katı)`}
+function volCounter(){const el=$('#vc');if(!el)return;const [a,b,c]=D(),V=a*b*c,n=Math.floor(S.n);el.textContent=`Yerleşen: ${fmt(n)} / ${fmt(V)} birim küp • Kat: ${Math.ceil(n/(a*b))} / ${c}`;$('#vm').style.width=(V?n/V*100:0)+'%'}
+function foldBtnTxt(){$('#foldBtn').textContent=S.ft>.5?'Açınımı aç':'Prizmayı katla'}
+$('#fold').addEventListener('input',e=>{S.fold=S.ft=e.target.value/100;if(body)applyFold(body,S.fold);foldBtnTxt()});
+$('#foldBtn').addEventListener('click',()=>{S.ft=S.fold>.5?0:1;$('#foldBtn').textContent=S.ft?'Katlanıyor…':'Açılıyor…'});
+
+/* ---------- sorular ---------- */
+const ri=(m,n)=>m+Math.floor(Math.random()*(n-m+1)),pick=a=>a[ri(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function d3(m,n){let a,b,c;do{a=ri(m,n);b=ri(m,n);c=ri(m,n)}while(a==b||b==c||a==c);return[a,b,c]}
+function mk(q,ans,wr,unit,exp,fig,ns){
+  const f=v=>typeof v=='number'?fmt(v)+(unit?' '+unit:''):v,A=f(ans),o=[A];
+  for(const w of wr){if(typeof w=='number'&&w<=0)continue;const s=f(w);if(!o.includes(s))o.push(s);if(o.length==4)break}
+  for(let k=1;o.length<4&&typeof ans=='number';k++){for(const v of[ans+k*2,ans-k*2]){const s=f(v);if(v>0&&!o.includes(s)&&o.length<4)o.push(s)}}
+  return{q,opts:ns?o.sort():shuffle(o),ans:A,exp,fig};
+}
+const G=[
+ ()=>{const[a,b,c]=d3(2,9),A=2*(a*b+a*c+b*c);return mk(`Ayrıtları ${a} cm, ${b} cm ve ${c} cm olan dikdörtgenler prizmasının yüzey alanı kaç cm²'dir?`,A,[a*b+a*c+b*c,a*b*c,2*(a*b+a*c)+b*c],'cm²',`A = 2·(a·b + a·c + b·c) = 2·(${a*b} + ${a*c} + ${b*c}) = ${A} cm²`,boxSVG(a,b,c,[a+' cm',b+' cm',c+' cm']))},
+ ()=>{const[a,b,c]=d3(2,9),V=a*b*c;return mk(`Ayrıtları ${a} cm, ${b} cm ve ${c} cm olan dikdörtgenler prizmasının hacmi kaç cm³'tür?`,V,[2*(a*b+a*c+b*c),a*b+c,(a+1)*b*c],'cm³',`V = a·b·c = ${a}·${b}·${c} = ${V} cm³`,boxSVG(a,b,c,[a+' cm',b+' cm',c+' cm']))},
+ ()=>{const e=ri(2,10);return mk(`Bir ayrıtı ${e} cm olan küpün yüzey alanı kaç cm²'dir?`,6*e*e,[4*e*e,e**3,6*e],'cm²',`Küpün 6 eş kare yüzü var: A = 6·a² = 6·${e*e} = ${6*e*e} cm²`,boxSVG(e,e,e,[e+' cm','','']))},
+ ()=>{const e=ri(2,9);return mk(`Yüzey alanı ${6*e*e} cm² olan küpün hacmi kaç cm³'tür?`,e**3,[e*e,6*e*e,(e+1)**3],'cm³',`Bir yüzün alanı ${6*e*e} ÷ 6 = ${e*e} cm², ayrıt ${e} cm. V = ${e}³ = ${e**3} cm³`)},
+ ()=>{const e=ri(2,10);return mk(`Hacmi ${e**3} cm³ olan küpün bir ayrıtı kaç cm'dir?`,e,[e+1,e-1,e+2,e*e],'cm',`${e}·${e}·${e} = ${e**3} olduğu için ayrıt ${e} cm'dir.`)},
+ ()=>{let a=ri(2,8),h=ri(3,10);if(a==h)h++;const A=2*a*a+4*a*h;return mk(`Taban ayrıtı ${a} cm, yüksekliği ${h} cm olan kare prizmanın yüzey alanı kaç cm²'dir?`,A,[a*a+4*a*h,2*a*a+2*a*h,a*a*h],'cm²',`İki kare taban: 2·${a}² = ${2*a*a}. Dört eş yan yüz: 4·${a}·${h} = ${4*a*h}. Toplam ${A} cm²`,boxSVG(a,a,h,[a+' cm',a+' cm',h+' cm']))},
+ ()=>{let a=ri(2,8),h=ri(3,10);if(a==h)h++;return mk(`Taban ayrıtı ${a} cm, yüksekliği ${h} cm olan kare prizmanın hacmi kaç cm³'tür?`,a*a*h,[2*a*a+4*a*h,2*a*h,a*h*h],'cm³',`V = a²·h = ${a*a}·${h} = ${a*a*h} cm³`,boxSVG(a,a,h,[a+' cm',a+' cm',h+' cm']))},
+ ()=>{const[a,b,c]=d3(2,5),V=a*b*c;return mk(`Şekildeki dikdörtgenler prizması eş birim küplerle tamamen doldurulmuştur. Kaç birim küp kullanılmıştır?`,V,[a*b+b*c+a*c,a*b+c,V-a*b,2*(a*b+a*c+b*c)],'',`Bir katta ${a}·${b} = ${a*b} küp, ${c} kat var: ${a*b}·${c} = ${V} birim küp. Arkada görünmeyen küpler de sayılır.`,boxSVG(a,b,c,null,1))},
+ ()=>{const[a,b,c]=d3(2,9),V=a*b*c;return mk(`Hacmi ${V} cm³ olan bir dikdörtgenler prizmasının eni ${a} cm, boyu ${b} cm'dir. Yüksekliği kaç cm'dir?`,c,[c+1,c-1,c+2,a*b],'cm',`Taban alanı ${a}·${b} = ${a*b} cm². Yükseklik = ${V} ÷ ${a*b} = ${c} cm`)},
+ ()=>{const s=pick([['Bir dikdörtgenler prizmasının yalnızca yüksekliği 2 katına çıkarılırsa hacmi kaç katına çıkar?',2,'Yalnızca bir ayrıt 2 katı olunca V = a·b·(2c) = 2·(a·b·c).'],['Bir dikdörtgenler prizmasının eni ve boyu 2 katına çıkarılıp yüksekliği aynı bırakılırsa hacmi kaç katına çıkar?',4,'V = (2a)·(2b)·c = 4·(a·b·c).'],['Bir dikdörtgenler prizmasının bütün ayrıtları 2 katına çıkarılırsa hacmi kaç katına çıkar?',8,'V = (2a)·(2b)·(2c) = 8·(a·b·c).'],['Bir küpün ayrıtı 3 katına çıkarılırsa hacmi kaç katına çıkar?',27,'(3a)³ = 27·a³.'],['Bir küpün ayrıtı 2 katına çıkarılırsa yüzey alanı kaç katına çıkar?',4,'6·(2a)² = 6·4a² = 4·(6a²).']]);return mk(s[0],s[1],shuffle([2,3,4,6,8,9,27].filter(x=>x!=s[1])),'katına',s[2]+` Cevap: ${s[1]} katına.`)},
+ ()=>{const[a,b,c]=d3(3,9),A=a*b+2*a*c+2*b*c;return mk(`Üstü açık (kapaksız) bir kutunun eni ${a} cm, boyu ${b} cm, yüksekliği ${c} cm'dir. Kutuyu yapmak için kaç cm² karton gerekir?`,A,[2*(a*b+a*c+b*c),a*b*c,a*b+a*c+b*c],'cm²',`Kapak yok, 5 yüz var: taban ${a*b} + ön-arka 2·${a*c} + sağ-sol 2·${b*c} = ${A} cm²`,boxSVG(a,b,c,[a+' cm',b+' cm',c+' cm']))},
+ ()=>{const s=pick([['Bir kare prizmanın kaç ayrıtı vardır?',12,'Bütün prizmalarımızda 12 ayrıt vardır: 4 alt, 4 üst, 4 yanal.'],['Bir küpün kaç köşesi vardır?',8,'Altta 4, üstte 4 köşe: 8 köşe.'],['Bir dikdörtgenler prizmasının kaç yüzü vardır?',6,'Alt, üst, ön, arka, sağ, sol: 6 yüz.'],['Bir kare prizmada uzunluğu taban ayrıtına eşit olan kaç ayrıt vardır?',8,'Alt kareden 4, üst kareden 4: 8 taban ayrıtı.'],['Bir dikdörtgenler prizmasında birbirine eş kaç çift karşılıklı yüz vardır?',3,'Alt-üst, ön-arka, sağ-sol: 3 çift.']]);return mk(s[0],s[1],[4,6,8,12,3].filter(x=>x!=s[1]),'',s[2])},
+ ()=>{const V=pick([24,30,36,48,60]),T=[];for(let a=1;a<=V;a++)for(let b=a;b<=V;b++)if(V%(a*b)==0&&V/(a*b)>=b)T.push([a,b,V/(a*b)]);const ok=pick(T.filter(t=>t[0]>1)),f=t=>t.map(x=>x+' cm').join(', ');const wr=[];
+   while(wr.length<3){const t=[...ok],i=ri(0,2);t[i]+=pick([-1,1,2]);if(t[i]>0&&t[0]*t[1]*t[2]!=V&&!wr.includes(f(t)))wr.push(f(t))}
+   return mk(`Hacmi ${V} cm³ olan bir dikdörtgenler prizmasının ayrıt uzunlukları aşağıdakilerden hangisi olabilir?`,f(ok),wr,'',`${ok.join(' · ')} = ${V}. Diğer seçeneklerde çarpım ${V} etmiyor.`)},
+ ()=>{const[a,b,c]=[ri(1,4),ri(1,4),ri(1,3)].sort((x,y)=>y-x),sh=a==b&&b==c?'kup':a==b?'kp':'dp',A=2*(a*b+a*c+b*c),V=a*b*c,vq=Math.random()<.5,ni=ri(0,10);
+   return vq?mk(`Kareli kâğıttaki açınım katlanarak bir prizma yapılıyor. Her kare 1 cm × 1 cm ise prizmanın hacmi kaç cm³'tür?`,V,[A,V+a*b,a*b+c],'cm³',`Açınımdan ayrıtlar ${a}, ${b}, ${c} cm. V = ${a}·${b}·${c} = ${V} cm³`,netSVG(a,b,c,{w:240,h:200,shape:sh,net:ni}))
+   :mk(`Kareli kâğıttaki açınımda her kare 1 cm². Bu açınımla yapılan prizmanın yüzey alanı kaç cm²'dir?`,A,[V,A-a*b,A/2],'cm²',`Bütün kareleri say ya da hesapla: 2·(${a*b} + ${a*c} + ${b*c}) = ${A} cm²`,netSVG(a,b,c,{w:240,h:200,shape:sh,net:ni}))},
+ ()=>{const good=shuffle(NETS.slice()).slice(0,3),bad=pick(BAD),all=shuffle([...good,bad]),L='ABCD',k=all.indexOf(bad);
+   return mk('Aşağıdakilerden hangisi bir küpün açınımı olamaz?',L[k],[...L].filter(x=>x!=L[k]),'','Şık '+L[k]+' katlandığında iki kare üst üste biner ve bir yüz açık kalır. Diğer üçü küpün 11 açınımından biridir.',`<div class="nets4">${all.map((n,i)=>`<figure>${miniNet(n,22,false)}<figcaption>${L[i]}</figcaption></figure>`).join('')}</div>`,1)},
+ ()=>{const[a,b,c]=pick([[40,20,30],[50,30,40],[60,30,40],[30,20,25],[50,20,30]]),V=a*b*c;return mk(`Eni ${a} cm, boyu ${b} cm, yüksekliği ${c} cm olan akvaryum tamamen suyla doldurulacak. Akvaryuma kaç cm³ su gerekir?`,V,[2*(a*b+a*c+b*c),a*b*c/10,a*b+c],'cm³',`V = ${a}·${b}·${c} = ${fmt(V)} cm³`)}
+];
+const Q={name:'',list:[],i:0,picked:[],started:false};
+function quizStart(){Q.list=shuffle(G.slice()).slice(0,10).map(g=>g());Q.i=0;Q.picked=[];Q.started=false;drawQuiz()}
+function drawQuiz(){
+  const el=$('#quiz');
+  if(!Q.started){el.innerHTML=`<div class="qz"><div class="card"><h2>Bireysel test</h2><p>10 soru. Her soruda bir şık seç; doğru mu yanlış mı hemen gör, çözümünü oku. Her yeni testte sorular ve sayılar değişir.</p>
+    <label for="nm" style="font-weight:800">Adın</label><input id="nm" class="name" placeholder="Adını yaz" value="${Q.name.replace(/[&<>"']/g,'')}" autocomplete="off">
+    <button class="btn p" id="go">Teste başla</button></div></div>`;
+    $('#go').onclick=()=>{Q.name=$('#nm').value.trim();Q.started=true;drawQuiz()};
+    $('#nm').onkeydown=e=>{if(e.key=='Enter')$('#go').click()};return}
+  if(Q.i>=Q.list.length){
+    const sc=Q.picked.filter((p,i)=>p==Q.list[i].ans).length,pct=sc*10,msg=pct>=90?'Harika! Prizmaları çok iyi anlamışsın.':pct>=70?'Çok iyi! Birkaç noktayı tekrar edersen tamam.':pct>=50?'İyi gidiyorsun. Yanlışlarının çözümlerine bir göz at.':'Atölye sekmelerine dönüp tekrar dene; sonra yeni bir test çöz.';
+    const nm=Q.name?Q.name.replace(/[&<>"']/g,'')+', ':'';
+    el.innerHTML=`<div class="qz"><div class="card"><p class="muted" style="margin:0">${nm}sonucun</p><div class="score">${sc} / 10</div><p style="font-weight:800">${msg}</p>
+      <div class="btns"><button class="btn p" id="again">Yeni test</button><button class="btn" id="cp">Sonucu kopyala</button><span id="cpm" class="muted" style="align-self:center"></span></div>
+      <div class="rev">${Q.list.map((q,i)=>Q.picked[i]==q.ans?'':`<div>${i+1}. ${q.q}<br>Senin cevabın: ${Q.picked[i]} • Doğru: <b>${q.ans}</b><br><span class="muted">${q.exp}</span></div>`).join('')}</div></div></div>`;
+    $('#again').onclick=()=>{quizStart();Q.started=true;drawQuiz()};
+    $('#cp').onclick=()=>{navigator.clipboard.writeText(`${Q.name||'Öğrenci'} - Prizma testi: ${sc}/10`).then(()=>$('#cpm').textContent='Kopyalandı',()=>$('#cpm').textContent='Kopyalanamadı')};return}
+  const q=Q.list[Q.i],p=Q.picked[Q.i];
+  el.innerHTML=`<div class="qz"><div class="card"><div class="qtop"><span>Soru ${Q.i+1} / 10</span><span>Doğru: ${Q.picked.filter((x,i)=>x==Q.list[i].ans).length}</span></div>
+    <div class="meter"><i style="width:${Q.i*10}%"></i></div>
+    <div class="qtext">${q.q}</div>${q.fig?`<div class="qfig">${q.fig}</div>`:''}
+    <div class="opts">${q.opts.map((o,k)=>`<button class="opt${p?o==q.ans?' ok':o==p?' no':'':''}" data-o="${k}" ${p?'disabled':''}><span>${'ABCD'[k]}</span>${o}</button>`).join('')}</div>
+    ${p?`<div class="exp ${p==q.ans?'ok':'no'}"><b>${p==q.ans?'Doğru!':'Yanlış.'}</b> ${q.exp}</div><div class="btns" style="justify-content:flex-end"><button class="btn p" id="nx">${Q.i==9?'Sonucu gör':'Sonraki soru'}</button></div>`:''}</div></div>`;
+  $$('#quiz .opt').forEach(b=>b.onclick=()=>{Q.picked[Q.i]=q.opts[+b.dataset.o];drawQuiz()});
+  if(p)$('#nx').onclick=()=>{Q.i++;drawQuiz();$('#quiz').scrollIntoView({block:'start'})};
+}
+
+init3d();renderCtrl();setTab('kesfet');requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
