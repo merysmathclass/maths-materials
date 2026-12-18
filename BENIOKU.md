@@ -21,3 +21,9 @@ Giriş gerektirmeyen, düz HTML bir materyal sitesi. GitHub Pages'te ücretsiz y
 
 1. Repoda **Add file → Upload files** ile `materyaller/yeni-materyal/` klasörünü yükleyin.
 2. `materyaller.js` dosyasını açıp kalem simgesiyle düzenleyin, listeye yeni blok ekleyin, **Commit changes**.
+
+## Bilgisayara / telefona uygulama olarak kurma
+
+Site kurulabilir bir uygulamadır. Chrome veya Edge'de ana sayfayı açın; **Bilgisayara yükle** düğmesine (ya da adres çubuğundaki yükle simgesine) basın. Masaüstünde ve Başlat menüsünde "Matematik" simgesi oluşur, internet olmadan da açılır.
+
+Yeni materyal eklerken `sw.js` içindeki `SURUM` değerini bir artırın (ör. `materyaller-v2`) ve yeni dosyaları `DOSYALAR` listesine ekleyin; kurulu uygulamalar böylece güncellenir.

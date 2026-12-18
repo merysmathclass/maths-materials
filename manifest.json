@@ -1,0 +1,16 @@
+{
+  "name": "Matematik Ders Materyalleri",
+  "short_name": "Matematik",
+  "description": "Derste ve evde kullanılabilecek etkileşimli matematik materyalleri",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfcff",
+  "theme_color": "#2f5ff0",
+  "icons": [
+    {"src": "uygulama/simge-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "uygulama/simge-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "uygulama/simge-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

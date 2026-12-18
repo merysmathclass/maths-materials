@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematik Ders Materyalleri</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="uygulama/simge-192.png" type="image/png">
+<link rel="apple-touch-icon" href="uygulama/apple-touch-icon.png">
+<meta name="theme-color" content="#2f5ff0">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbfcff;--ink:#141a2e;--mut:#59627a;--card:#fff;--line:#dde3f0;--acc:#2f5ff0;--soft:#eef3ff}
@@ -17,6 +21,8 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:900}
 button{font:inherit;cursor:pointer}
 .tab{min-height:48px;padding:8px 22px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;color:var(--ink)}
 .tab[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fs.ins{background:#2f5ff0;border-color:#2f5ff0;color:#fff}
+[hidden]{display:none!important}
 .fs{min-height:48px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .card{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
@@ -36,7 +42,7 @@ button{font:inherit;cursor:pointer}
       <h1>Matematik Ders Materyalleri</h1>
       <p class="sub">Derste akıllı tahtada ya da evde kullanılabilecek etkileşimli materyaller</p>
     </div>
-    <button class="fs" id="fs">Tam ekran</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fs ins" id="ins" hidden>Bilgisayara yükle</button><button class="fs" id="fs">Tam ekran</button></div>
   </div>
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
@@ -54,6 +60,11 @@ button{font:inherit;cursor:pointer}
     document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{secili=b.dataset.s;try{localStorage.setItem('sinif',secili)}catch(e){}ciz()});
   }
   ciz();
+  let istek=null;const ins=document.getElementById('ins');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();istek=e;ins.hidden=false});
+  ins.onclick=async()=>{if(!istek)return;istek.prompt();await istek.userChoice;istek=null;ins.hidden=true};
+  window.addEventListener('appinstalled',()=>{ins.hidden=true});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   document.getElementById('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})};
 }
 </script>

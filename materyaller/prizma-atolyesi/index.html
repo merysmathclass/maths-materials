@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prizma Atölyesi</title>
+<link rel="manifest" href="../../manifest.json">
+<link rel="icon" href="../../uygulama/simge-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -491,6 +493,7 @@ function drawQuiz(){
   if(p)$('#nx').onclick=()=>{Q.i++;drawQuiz();$('#quiz').scrollIntoView({block:'start'})};
 }
 
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{});
 init3d();renderCtrl();setTab('kesfet');requestAnimationFrame(tick);
 }
 </script>
